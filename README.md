@@ -73,7 +73,7 @@ If hours per project are all you need, there is also [a Base that does it withou
 | Excel file with live formulas and a sheet of every entry | | Yes |
 | Mark time as billed, and leave billed time out of the next timesheet | | Yes |
 
-The upgrade is a one-time payment of $15. It isn't on sale yet. It will be sold on [Gumroad](https://sirawit11.gumroad.com/). You get an unlock code to paste into the plugin's settings. It covers all your own devices and all updates to version 1.
+The upgrade is a one-time payment of $15 on [Gumroad](https://sirawit11.gumroad.com/l/client-timesheets). You get an unlock code to paste into the plugin's settings. It covers all your own devices and all updates to version 1.
 
 ## How the numbers are worked out
 

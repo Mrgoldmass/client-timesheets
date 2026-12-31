@@ -92,6 +92,6 @@ views:
 - Running timers are left out until you stop them.
 - It adds up hours. It doesn't make a document you can send to a client.
 
-For the subtask totals and the client document I made a plugin, [Client Timesheets](https://community.obsidian.md/plugins/client-timesheets). The reports in it are free. Clean PDF and Excel timesheets will be a paid upgrade. If the Base is all you need, you don't need the plugin.
+For the subtask totals and the client document I made a plugin, [Client Timesheets](https://community.obsidian.md/plugins/client-timesheets). The reports in it are free. Clean PDF and Excel timesheets are a paid upgrade. If the Base is all you need, you don't need the plugin.
 
 Built with the help of AI. The totals were checked against the time entries of a test vault in Obsidian 1.16. If yours look wrong, [open an issue](https://github.com/Mrgoldmass/client-timesheets/issues) and say what you expected.
