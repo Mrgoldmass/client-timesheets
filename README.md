@@ -14,7 +14,7 @@ Your notes are only read, never changed.
 
 ## What you can do
 
-- **Time report:** total time by client, project, task, context, day, tag or tracker, for any period. Run **Open time report**.
+- **Time report:** total time by client, project, project with its subtasks, task, context, day, tag or tracker, for any period. Run **Open time report**.
 - **Time in your daily note:** a `tracked-time` block that stays up to date.
 - **CSV and Markdown:** save the raw entries as CSV, or copy the report as a table.
 - **Client timesheet:** a clean PDF with hours, rates, tax and totals. Run **Create client timesheet**.
@@ -45,9 +45,9 @@ group: task
 | Option | Values |
 | --- | --- |
 | `period` | `note-date` (the date in the note's name), `today`, `yesterday`, `this-week`, `last-week`, `this-month`, `last-month`, `this-year`, `all`, `2027-01-31`, or `2027-01-01..2027-01-31` |
-| `group` | `task`, `project`, `client`, `context`, `day`, `tag`, `source` |
+| `group` | `task`, `project`, `rollup` (a project with all its subtasks), `client`, `context`, `day`, `tag`, `source` |
 | `client`, `project`, `tag` | Show only this one |
-| `show` | `total` for one line, `amounts` to include money |
+| `show` | `total` for one line, `amounts` to include money, `average` to add the number of entries and the average time |
 
 ## Free and paid
 

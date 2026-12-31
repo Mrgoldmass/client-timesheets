@@ -1,7 +1,7 @@
 /** Pure time logic. Nothing in this file touches the app, so it can be tested on its own. */
 
 export type Source = "TaskNotes" | "Super Simple Time Tracker" | "Timekeep";
-export type GroupBy = "client" | "project" | "task" | "context" | "day" | "tag" | "source";
+export type GroupBy = "client" | "project" | "rollup" | "task" | "context" | "day" | "tag" | "source";
 export type Detail = "day-task" | "entry" | "task";
 export type RoundMode = "none" | "nearest" | "up";
 
@@ -14,6 +14,8 @@ export interface TimeEntry {
 	client: string;
 	tags: string[];
 	contexts: string[];
+	/** Every project above this task, nearest first, then the task itself when it is a project too. */
+	projectTree: string[];
 	note: string;
 	start: number;
 	end: number;
@@ -192,6 +194,7 @@ export function formatMoney(value: number, currency: string): string {
 const NONE: Record<GroupBy, string> = {
 	client: "No client",
 	project: "No project",
+	rollup: "No project",
 	task: "Untitled",
 	context: "No context",
 	day: "",
@@ -205,6 +208,8 @@ function groupKeys(entry: TimeEntry, by: GroupBy): string[] {
 			return [entry.client || NONE.client];
 		case "project":
 			return [entry.project || NONE.project];
+		case "rollup":
+			return entry.projectTree.length > 0 ? entry.projectTree : [NONE.rollup];
 		case "task":
 			return [entry.task || NONE.task];
 		case "day":

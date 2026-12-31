@@ -8,7 +8,7 @@ const dir = mkdtempSync(join(tmpdir(), "ct-"));
 await esbuild.build({ entryPoints: ["src/core.ts", "src/license.ts"], outdir: dir, bundle: true, format: "esm", outExtension: { ".js": ".mjs" } });
 const c = await import(join(dir, "core.mjs"));
 const t = (name, fn) => { fn(); console.log("ok", name); };
-const e = (start, end, o = {}) => ({ source: "TaskNotes", path: "a.md", noteName: "a", task: "Design", project: "Site", client: "Acme", tags: [], contexts: [], note: "", rate: 100, currency: "USD", start: Date.parse(start), end: Date.parse(end), ...o });
+const e = (start, end, o = {}) => ({ source: "TaskNotes", path: "a.md", noteName: "a", task: "Design", project: "Site", client: "Acme", tags: [], contexts: [], projectTree: ["Site"], note: "", rate: 100, currency: "USD", start: Date.parse(start), end: Date.parse(end), ...o });
 const opt = { detail: "day-task", roundMode: "none", roundStep: 15, taxPercent: 0, showRates: true, defaultCurrency: "USD" };
 
 t("parseTime", () => {
@@ -55,6 +55,11 @@ t("groups", () => {
 	assert.deepEqual(g.map((r) => [r.key, r.amount, r.currency]), [["Beta", 200, "EUR"], ["Acme", 100, "USD"], ["No client", null, "USD"]]);
 	const mixed = c.groupEntries([e("2026-12-01T15:00:00Z", "2026-12-01T16:00:00Z"), e("2026-12-01T15:00:00Z", "2026-12-01T17:00:00Z", { currency: "EUR" })], "client");
 	assert.equal(mixed[0].amount, null);
+});
+t("subtasks add up to every project above them", () => {
+	const a = e("2026-12-01T15:00:00Z", "2026-12-01T16:00:00Z", { projectTree: ["Shop", "Site"] });
+	const b = e("2026-12-01T17:00:00Z", "2026-12-01T17:30:00Z", { projectTree: ["Site"] });
+	assert.deepEqual(c.groupEntries([a, b], "rollup").map((r) => [r.key, r.ms / 60000]), [["Site", 90], ["Shop", 60]]);
 });
 t("blocks", () => {
 	const text = "x\n```simple-time-tracker\n" + JSON.stringify({ entries: [{ name: "P", subEntries: [{ name: "A", startTime: "2026-12-01T10:00:00Z", endTime: "2026-12-01T11:00:00Z" }, { name: "B", startTime: 1700000000, endTime: 1700003600 }] }, { name: "R", startTime: "2026-12-01T10:00:00Z", endTime: null }, { name: "Bad", startTime: "2026-12-01T10:00:00Z", endTime: "2026-12-01T09:00:00Z" }] }) + "\n```\r\n```timekeep\n{broken\n```\n";

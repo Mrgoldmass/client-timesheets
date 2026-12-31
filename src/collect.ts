@@ -16,6 +16,7 @@ interface CachedBlocks {
 }
 
 interface Billing {
+	projectTree: string[];
 	client: string;
 	rate: number | null;
 	currency: string;
@@ -71,6 +72,8 @@ function numberOf(value: unknown): number | null {
 
 export class Collector {
 	private blocks = new Map<string, CachedBlocks>();
+	/** Paths of notes that at least one other note names as its project. */
+	private parents = new Set<string>();
 
 	constructor(
 		private app: App,
@@ -81,6 +84,7 @@ export class Collector {
 		const out: Collected = { entries: [], running: 0, skipped: [] };
 		const fields = taskNotesFields(this.app);
 		const seen = new Set<string>();
+		this.parents = this.projectFiles(fields.projects);
 		for (const file of this.app.vault.getMarkdownFiles()) {
 			const cache = this.app.metadataCache.getFileCache(file);
 			if (!cache) continue;
@@ -89,11 +93,27 @@ export class Collector {
 			if (Array.isArray(list) && list.length > 0) this.fromTaskNote(file, front, list as unknown[], fields, out);
 			if (cache.sections?.some((s) => s.type === "code")) {
 				seen.add(file.path);
-				await this.fromBlocks(file, front, fields.projects, out);
+				await this.fromBlocks(file, front, fields.projects, fields.title, out);
 			}
 		}
 		for (const path of this.blocks.keys()) if (!seen.has(path)) this.blocks.delete(path);
 		return out;
+	}
+
+	private projectFiles(field: string): Set<string> {
+		const out = new Set<string>();
+		for (const file of this.app.vault.getMarkdownFiles()) {
+			const front = this.frontOf(file);
+			const parent = textList(front[field])[0] ?? textList(front["project"])[0];
+			const target = parent ? this.resolve(linkTarget(parent) ?? parent, file.path) : null;
+			if (target && target.path !== file.path) out.add(target.path);
+		}
+		return out;
+	}
+
+	private nameOf(file: TFile, front: Frontmatter, titleField: string): string {
+		const title = front[titleField];
+		return typeof title === "string" && title.trim() ? title.trim() : file.basename;
 	}
 
 	private tagsOf(front: Frontmatter): string[] {
@@ -113,7 +133,7 @@ export class Collector {
 			project,
 			tags: this.tagsOf(front),
 			contexts: [...new Set(textList(front[fields.contexts]).map((c) => linkLabel(c).replace(/^@/, "")))],
-			...this.billing(file, front, fields.projects),
+			...this.billing(file, front, fields.projects, fields.title),
 		};
 		for (const raw of list) {
 			if (typeof raw !== "object" || raw === null) continue;
@@ -133,7 +153,7 @@ export class Collector {
 		}
 	}
 
-	private async fromBlocks(file: TFile, front: Frontmatter, projectsField: string, out: Collected): Promise<void> {
+	private async fromBlocks(file: TFile, front: Frontmatter, projectsField: string, titleField: string, out: Collected): Promise<void> {
 		let cached = this.blocks.get(file.path);
 		if (!cached || cached.mtime !== file.stat.mtime) {
 			cached = { mtime: file.stat.mtime, ...parseBlocks(await this.app.vault.cachedRead(file)) };
@@ -150,7 +170,7 @@ export class Collector {
 			tags: this.tagsOf(front),
 			contexts: [],
 			note: "",
-			...this.billing(file, front, projectsField),
+			...this.billing(file, front, projectsField, titleField),
 		};
 		for (const time of cached.times) {
 			out.entries.push({ ...base, source: time.source, task: time.name || file.basename, start: time.start, end: time.end });
@@ -158,13 +178,14 @@ export class Collector {
 	}
 
 	/** Looks on the note itself, then up through its projects, then on the client's note. */
-	private billing(file: TFile, front: Frontmatter, projectsField: string): Billing {
+	private billing(file: TFile, front: Frontmatter, projectsField: string, titleField: string): Billing {
 		const s = this.settings();
 		let client = "";
 		let clientFile: TFile | null = null;
 		let rate: number | null = null;
 		let currency = "";
 		const visited = new Set<string>();
+		const tree: string[] = this.parents.has(file.path) ? [this.nameOf(file, front, titleField)] : [];
 		let current: { file: TFile; front: Frontmatter } | null = { file, front };
 		for (let depth = 0; current && depth <= MAX_PROJECT_DEPTH && !visited.has(current.file.path); depth += 1) {
 			visited.add(current.file.path);
@@ -178,6 +199,7 @@ export class Collector {
 			currency ||= this.currencyOf(here.front[s.currencyProperty]);
 			const parent = textList(here.front[projectsField])[0] ?? textList(here.front["project"])[0];
 			const next: TFile | null = parent ? this.resolve(linkTarget(parent) ?? parent, here.file.path) : null;
+			if (parent && !(next && visited.has(next.path))) tree.push(next ? this.nameOf(next, this.frontOf(next), titleField) : linkLabel(parent));
 			current = next ? { file: next, front: this.frontOf(next) } : null;
 		}
 		if (clientFile) {
@@ -186,7 +208,7 @@ export class Collector {
 			currency ||= this.currencyOf(own[s.currencyProperty]);
 		}
 		if (rate === null && s.defaultRate > 0) rate = s.defaultRate;
-		return { client, rate, currency: currency || s.defaultCurrency };
+		return { client, rate, currency: currency || s.defaultCurrency, projectTree: [...new Set(tree)] };
 	}
 
 	private currencyOf(value: unknown): string {

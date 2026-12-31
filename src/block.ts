@@ -67,7 +67,7 @@ export class TrackedTimeBlock extends MarkdownRenderChild {
 			const line = el.createDiv({ cls: "client-timesheets-block-total" });
 			line.createEl("strong", { text: formatDuration(totalTime(entries)) });
 			line.appendText(` tracked, ${range.label.toLowerCase()}`);
-			if (options["show"] !== "total" && entries.length > 0) renderReport(el, entries, by as GroupBy, options["show"] === "amounts");
+			if (options["show"] !== "total" && entries.length > 0) renderReport(el, entries, by as GroupBy, options["show"] === "amounts", options["show"] === "average");
 		} catch (error) {
 			el.createDiv({ text: error instanceof Error ? error.message : String(error), cls: "client-timesheets-error" });
 		}
