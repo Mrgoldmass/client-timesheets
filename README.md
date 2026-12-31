@@ -99,3 +99,7 @@ npm run build
 Built with the help of AI and tested in the app with TaskNotes 5, Super Simple Time Tracker and Timekeep 4.
 
 This plugin is independent. It is not made or endorsed by the authors of the time trackers it reads.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The licenses of the packages it includes are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
