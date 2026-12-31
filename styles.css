@@ -1,0 +1,20 @@
+.client-timesheets-view { padding: var(--size-4-4); }
+.client-timesheets-toolbar,
+.client-timesheets-actions,
+.client-timesheets-dates { display: flex; flex-wrap: wrap; gap: var(--size-4-2); margin-bottom: var(--size-4-3); }
+.client-timesheets-total { margin: var(--size-4-4) 0; }
+.client-timesheets-total-time { font-size: 2em; font-weight: var(--font-semibold); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.client-timesheets-muted,
+.client-timesheets-empty { color: var(--text-muted); font-size: var(--font-ui-small); }
+.client-timesheets-check { display: flex; align-items: center; gap: var(--size-4-1); margin-bottom: var(--size-4-3); font-size: var(--font-ui-small); }
+.client-timesheets-table { width: 100%; border-collapse: collapse; font-size: var(--font-ui-small); }
+.client-timesheets-table th,
+.client-timesheets-table td { padding: var(--size-4-2) var(--size-4-1); border: none; border-bottom: 1px solid var(--background-modifier-border); text-align: start; vertical-align: top; }
+.client-timesheets-table .is-number { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.client-timesheets-name { overflow-wrap: anywhere; }
+.client-timesheets-bar { height: 4px; margin-top: var(--size-4-1); border-radius: 2px; background: var(--background-modifier-border); overflow: hidden; }
+.client-timesheets-bar::before { content: ""; display: block; height: 100%; width: var(--client-timesheets-share, 0%); background: var(--interactive-accent); }
+.client-timesheets-skipped { margin-top: var(--size-4-4); color: var(--text-muted); font-size: var(--font-ui-small); }
+.client-timesheets-summary { font-weight: var(--font-semibold); }
+.client-timesheets-error { color: var(--text-error); }
+.client-timesheets-block-total { margin-bottom: var(--size-4-2); }

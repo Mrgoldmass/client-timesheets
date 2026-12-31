@@ -1,0 +1,24 @@
+{
+	"name": "client-timesheets",
+	"version": "1.0.0",
+	"description": "Time reports and client-ready timesheets from the time you already track in your notes.",
+	"main": "main.js",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc --noEmit && node esbuild.config.mjs production",
+		"test": "node test/run.mjs",
+		"lint": "eslint ."
+	},
+	"license": "MIT",
+	"devDependencies": {
+		"esbuild": "^0.28.2",
+		"obsidian": "^1.16.0",
+		"typescript": "^7.1.2"
+	},
+	"dependencies": {
+		"fflate": "^0.8.4",
+		"pdf-lib": "^1.17.1"
+	}
+}
