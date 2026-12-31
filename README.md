@@ -62,6 +62,8 @@ group: task
 | `client`, `project`, `tag` | Show only this one |
 | `show` | `total` for one line, `amounts` to include money, `average` to add the number of entries and the average time |
 
+If hours per project are all you need, there is also [a Base that does it without this plugin](guides/time-report-base/README.md).
+
 ## Free and paid
 
 | | Free | Upgrade |
