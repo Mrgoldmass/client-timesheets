@@ -12,6 +12,17 @@ Your notes are only read, never changed.
 
 ![Time report beside a daily note](images/report.png)
 
+## Install
+
+The plugin is not in the Obsidian community directory yet, so you install it by hand:
+
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/Mrgoldmass/client-timesheets/releases/latest).
+2. In your vault, open the hidden `.obsidian` folder, then `plugins`, and make a folder named `client-timesheets`. If there is no `plugins` folder, make that too.
+3. Put the three files in it.
+4. Restart Obsidian, open **Settings → Community plugins**, and turn on **Client Timesheets**. If community plugins are off, turn them on first.
+
+It needs Obsidian 1.7.7 or later. Then run **Open time report** from the command palette.
+
 ## What you can do
 
 - **Time report:** total time by client, project, project with its subtasks, task, context, day, tag or tracker, for any period. Run **Open time report**.
