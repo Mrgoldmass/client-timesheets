@@ -14,7 +14,9 @@ Your notes are only read, never changed.
 
 ## Install
 
-The plugin is not in the Obsidian community directory yet, so you install it by hand:
+Open the [plugin's page in the Obsidian directory](https://community.obsidian.md/plugins/client-timesheets) and choose **Add to Obsidian**, or search for "Client Timesheets" under **Settings → Community plugins → Browse**.
+
+A new plugin can take a while to show up in the app. Until then, or if you prefer to install it by hand:
 
 1. [Download this repository as a ZIP](https://github.com/Mrgoldmass/client-timesheets/archive/refs/heads/main.zip) and unpack it. Inside the `install` folder is a folder named `client-timesheets`.
 2. In your vault, open the hidden `.obsidian` folder, then `plugins`. If there is no `plugins` folder, make one.
@@ -69,7 +71,7 @@ group: task
 | Excel file with live formulas and a sheet of every entry | | Yes |
 | Mark time as billed, and leave billed time out of the next timesheet | | Yes |
 
-The upgrade is a one-time payment of $15 on [Gumroad](https://sirawit11.gumroad.com/), on sale from 1 January 2027. You get an unlock code to paste into the plugin's settings. It covers all your own devices and all updates to version 1.
+The upgrade is a one-time payment of $15. It isn't on sale yet. It will be sold on [Gumroad](https://sirawit11.gumroad.com/). You get an unlock code to paste into the plugin's settings. It covers all your own devices and all updates to version 1.
 
 ## How the numbers are worked out
 
