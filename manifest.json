@@ -1,7 +1,7 @@
 {
 	"id": "client-timesheets",
 	"name": "Client Timesheets",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.7.7",
 	"description": "See where tracked time went and turn it into timesheets for clients. Reads TaskNotes, Super Simple Time Tracker and Timekeep. Optional paid upgrade for final PDF and Excel files.",
 	"author": "Mrgoldmass",

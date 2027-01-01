@@ -88,7 +88,7 @@ This plugin prepares documents. Check them against your local invoice and tax ru
 ## Disclosures
 
 - **Payment:** some features need a paid unlock code, as listed above.
-- **Network:** the plugin makes no network requests and collects nothing. The code is checked on your device. The **Get a code** button opens the store page in your browser.
+- **Network:** the plugin makes no network requests and collects nothing. The code is checked on your device. The **Get a code** button opens the product page in your browser.
 - **Account:** none is needed in the plugin.
 - **Files:** exports are saved inside your vault, in the folder you choose.
 

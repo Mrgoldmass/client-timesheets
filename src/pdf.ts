@@ -56,7 +56,7 @@ class Writer {
 	}
 
 	private canvas(size: number, bold: boolean): CanvasRenderingContext2D {
-		this.context ??= activeDocument.createElement("canvas").getContext("2d");
+		this.context ??= createEl("canvas").getContext("2d");
 		if (!this.context) throw new Error("This device cannot draw text for the PDF.");
 		this.context.font = `${bold ? "bold " : ""}${size * SCALE}px Helvetica, Arial, sans-serif`;
 		return this.context;
@@ -81,7 +81,7 @@ class Writer {
 		if (!image) {
 			const width = Math.ceil(this.canvas(size, bold).measureText(text).width) + SCALE * 2;
 			const height = Math.ceil(size * SCALE * 1.7);
-			const canvas = activeDocument.createElement("canvas");
+			const canvas = createEl("canvas");
 			canvas.width = width;
 			canvas.height = height;
 			const g = canvas.getContext("2d");
