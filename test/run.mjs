@@ -66,6 +66,19 @@ t("blocks", () => {
 	const p = c.parseBlocks(text);
 	assert.deepEqual(p.times.map((x) => x.name), ["P / A", "P / B"]); assert.equal(p.running, 1); assert.equal(p.problems.length, 2);
 });
+t("day logs", () => {
+	const p = c.parseDayLogs([{ date: "2026-12-01", hours: 1.5, note: " a " }, { date: "2026-12-01", hours: 1.5, note: "" }, { date: "2026-12-02", hours: 0, note: "" }, { date: "", hours: 2 }, { date: "2026-02-30", hours: 2 }, { date: "2026-12-03", hours: "x" }, { date: "2026-12-03", hours: -1 }, null, { date: "2026-12-03", hours: "0.25" }]);
+	assert.deepEqual(p.logs.map((l) => [c.dayKey(l.start), (l.end - l.start) / 3600000, l.note, l.dayLog]), [["2026-12-01", 1.5, "a", 1], ["2026-12-01", 1.5, "", 2], ["2026-12-03", 0.25, "", 1]]);
+	assert.equal(p.problems.length, 4);
+	// 24 hours on the day the clocks change stay 24 hours on that day.
+	const long = c.parseDayLogs([{ date: "2026-03-08", hours: 24 }]).logs[0];
+	assert.equal(c.dayKey(long.start), "2026-03-08"); assert.equal((long.end - long.start) / 3600000, 24);
+	const list = p.logs.map((l) => ({ ...e("2026-12-01T15:00:00Z", "2026-12-01T16:00:00Z", { source: "dotpm" }), ...l }));
+	assert.equal(new Set(list.map(c.entryKey)).size, 3);
+	assert.equal(c.entryKey(list[0]), "2026-12-01|5400000|a|log 1");
+	assert.match(c.toCsv(list), /2026-12-01,,,1.5,/);
+	assert.deepEqual(c.buildSheet(list, { ...opt, detail: "entry" }).rows.map((r) => r.notes), ["a", "", ""]);
+});
 t("csv is safe", () => {
 	const csv = c.toCsv([e("2026-12-01T15:00:00Z", "2026-12-01T16:00:00Z", { task: '=HYPERLINK("x")', note: "a, b" })]);
 	assert.match(csv, /"'=HYPERLINK\(""x""\)"/); assert.match(csv, /"a, b"/);

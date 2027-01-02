@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { clock, dayKey, dayStart, moneyDigits, round2, Sheet, TimeEntry } from "./core";
+import { dayKey, dayStart, endClock, moneyDigits, round2, Sheet, startClock, TimeEntry } from "./core";
 
 interface DocInfo {
 	title: string;
@@ -115,8 +115,8 @@ export function buildXlsx(sheet: Sheet, entries: TimeEntry[], info: DocInfo): Ui
 			raw.push(
 				row(n, [
 					date(`A${n}`, dayKey(e.start)),
-					str(`B${n}`, clock(e.start)),
-					str(`C${n}`, clock(e.end)),
+					str(`B${n}`, startClock(e)),
+					str(`C${n}`, endClock(e)),
 					num(`D${n}`, round2((e.end - e.start) / 3600000), Style.Hours),
 					...[e.client, e.project, e.task, e.note, e.source].map((text, j) => str(`${"EFGHI"[j]}${n}`, text, Style.Wrap)),
 				]),

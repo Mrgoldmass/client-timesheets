@@ -1,6 +1,6 @@
 {
 	"name": "client-timesheets",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"description": "Time reports and client-ready timesheets from the time you already track in your notes.",
 	"main": "main.js",
 	"type": "module",

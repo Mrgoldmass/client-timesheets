@@ -1,5 +1,5 @@
 import { App, getLinkpath, TFile } from "obsidian";
-import { BlockTime, clock, dayKey, parseBlocks, parseTime, Skipped, TimeEntry } from "./core";
+import { BlockTime, clock, dayKey, parseBlocks, parseDayLogs, parseTime, Skipped, TimeEntry } from "./core";
 import type { TimesheetSettings } from "./settings";
 
 export interface Collected {
@@ -22,9 +22,14 @@ interface Billing {
 	currency: string;
 }
 
+interface Parent {
+	file: TFile | null;
+	label: string;
+}
+
 type Frontmatter = Record<string, unknown>;
 
-const MAX_PROJECT_DEPTH = 5;
+const MAX_PROJECT_DEPTH = 8;
 
 /** Property names can be renamed in TaskNotes, so its own mapping is used when it is installed. */
 function taskNotesFields(app: App): { time: string; projects: string; contexts: string; title: string } {
@@ -59,6 +64,15 @@ function linkLabel(value: string): string {
 	return name.replace(/\.md$/i, "");
 }
 
+/** dotpm marks its own notes, so its property names are only read there. */
+function isDotpmTask(front: Frontmatter): boolean {
+	return front["pm-task"] === true;
+}
+
+function isDotpmProject(front: Frontmatter): boolean {
+	return front["pm-project"] === true;
+}
+
 function textList(value: unknown): string[] {
 	const list = Array.isArray(value) ? (value as unknown[]) : [value];
 	return list.filter((v): v is string | number => typeof v === "string" || typeof v === "number").map((v) => String(v).trim()).filter(Boolean);
@@ -74,6 +88,8 @@ export class Collector {
 	private blocks = new Map<string, CachedBlocks>();
 	/** Paths of notes that at least one other note names as its project. */
 	private parents = new Set<string>();
+	/** dotpm notes by their id, because its older versions stored ids where newer ones store links. */
+	private dotpmIds = new Map<string, TFile>();
 
 	constructor(
 		private app: App,
@@ -91,6 +107,8 @@ export class Collector {
 			const front: Frontmatter = cache.frontmatter ?? {};
 			const list = front[fields.time];
 			if (Array.isArray(list) && list.length > 0) this.fromTaskNote(file, front, list as unknown[], fields, out);
+			const logs = front["timeLogs"];
+			if (isDotpmTask(front) && Array.isArray(logs) && logs.length > 0) this.fromDotpmTask(file, front, logs as unknown[], fields, out);
 			if (cache.sections?.some((s) => s.type === "code")) {
 				seen.add(file.path);
 				await this.fromBlocks(file, front, fields.projects, fields.title, out);
@@ -102,17 +120,47 @@ export class Collector {
 
 	private projectFiles(field: string): Set<string> {
 		const out = new Set<string>();
-		for (const file of this.app.vault.getMarkdownFiles()) {
+		const files = this.app.vault.getMarkdownFiles();
+		this.dotpmIds.clear();
+		for (const file of files) {
 			const front = this.frontOf(file);
-			const parent = textList(front[field])[0] ?? textList(front["project"])[0];
-			const target = parent ? this.resolve(linkTarget(parent) ?? parent, file.path) : null;
+			if ((isDotpmTask(front) || isDotpmProject(front)) && typeof front["id"] === "string") this.dotpmIds.set(front["id"], file);
+		}
+		for (const file of files) {
+			const target = this.parentOf(file, this.frontOf(file), field)?.file;
 			if (target && target.path !== file.path) out.add(target.path);
 		}
 		return out;
 	}
 
+	/** What a note belongs to: the next task or project up. `file` is null when the link leads to no note. */
+	private parentOf(file: TFile, front: Frontmatter, field: string): Parent | null {
+		const own = isDotpmTask(front) ? [front["parentId"], front["projectId"]] : isDotpmProject(front) ? [front["parent"]] : [];
+		// A parent task may have been deleted, so a link that leads somewhere comes first.
+		const found = own.map((value) => this.dotpmLink(value, file)).filter((p): p is Parent => p !== null && p.file?.path !== file.path);
+		if (found.length > 0) return found.find((p) => p.file) ?? found[found.length - 1]!;
+		const value = textList(front[field])[0] ?? textList(front["project"])[0];
+		return value ? { file: this.resolve(linkTarget(value) ?? value, file.path), label: linkLabel(value) } : null;
+	}
+
+	private dotpmLink(value: unknown, from: TFile): Parent | null {
+		const text = textList(value)[0];
+		if (!text) return null;
+		const target = linkTarget(text);
+		if (target !== null) return { file: this.resolve(target, from.path), label: linkLabel(text) };
+		// A bare id that matches no note says nothing a reader could use.
+		const file = this.dotpmIds.get(text);
+		return file ? { file, label: file.basename } : null;
+	}
+
+	private dotpmProject(file: TFile, front: Frontmatter): string {
+		const project = isDotpmTask(front) ? this.dotpmLink(front["projectId"], file) : null;
+		if (!project) return "";
+		return project.file ? this.nameOf(project.file, this.frontOf(project.file), "title") : project.label;
+	}
+
 	private nameOf(file: TFile, front: Frontmatter, titleField: string): string {
-		const title = front[titleField];
+		const title = front[isDotpmTask(front) || isDotpmProject(front) ? "title" : titleField];
 		return typeof title === "string" && title.trim() ? title.trim() : file.basename;
 	}
 
@@ -153,6 +201,23 @@ export class Collector {
 		}
 	}
 
+	private fromDotpmTask(file: TFile, front: Frontmatter, list: unknown[], fields: { projects: string; title: string }, out: Collected): void {
+		const { logs, problems } = parseDayLogs(list);
+		for (const reason of problems) out.skipped.push({ path: file.path, reason });
+		if (logs.length === 0) return;
+		const base = {
+			source: "dotpm" as const,
+			path: file.path,
+			noteName: file.basename,
+			task: this.nameOf(file, front, "title"),
+			project: this.dotpmProject(file, front),
+			tags: this.tagsOf(front),
+			contexts: [],
+			...this.billing(file, front, fields.projects, fields.title),
+		};
+		for (const log of logs) out.entries.push({ ...base, ...log });
+	}
+
 	private async fromBlocks(file: TFile, front: Frontmatter, projectsField: string, titleField: string, out: Collected): Promise<void> {
 		let cached = this.blocks.get(file.path);
 		if (!cached || cached.mtime !== file.stat.mtime) {
@@ -166,7 +231,7 @@ export class Collector {
 		const base = {
 			path: file.path,
 			noteName: file.basename,
-			project: project ? linkLabel(project) : file.basename,
+			project: project ? linkLabel(project) : this.dotpmProject(file, front) || file.basename,
 			tags: this.tagsOf(front),
 			contexts: [],
 			note: "",
@@ -197,9 +262,9 @@ export class Collector {
 			}
 			rate ??= numberOf(here.front[s.rateProperty]);
 			currency ||= this.currencyOf(here.front[s.currencyProperty]);
-			const parent = textList(here.front[projectsField])[0] ?? textList(here.front["project"])[0];
-			const next: TFile | null = parent ? this.resolve(linkTarget(parent) ?? parent, here.file.path) : null;
-			if (parent && !(next && visited.has(next.path))) tree.push(next ? this.nameOf(next, this.frontOf(next), titleField) : linkLabel(parent));
+			const parent: Parent | null = this.parentOf(here.file, here.front, projectsField);
+			const next: TFile | null = parent?.file ?? null;
+			if (parent && !(next && visited.has(next.path))) tree.push(next ? this.nameOf(next, this.frontOf(next), titleField) : parent.label);
 			current = next ? { file: next, front: this.frontOf(next) } : null;
 		}
 		if (clientFile) {

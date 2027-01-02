@@ -161,7 +161,7 @@ export class ReportView extends ItemView {
 		else if (this.data.entries.length === 0) {
 			const empty = el.createDiv({ cls: "client-timesheets-empty" });
 			empty.createEl("p", { text: "No finished time entries found in this vault." });
-			empty.createEl("p", { text: "This report reads the time you track with TaskNotes, Super Simple Time Tracker or Timekeep. Start and stop a timer in one of them and it shows up here." });
+			empty.createEl("p", { text: "This report reads the time you track with TaskNotes, Super Simple Time Tracker or Timekeep, and the hours you log on dotpm (Project Manager) tasks. Track some time in one of them and it shows up here." });
 		} else el.createDiv({ text: "No time tracked for this choice. Try another period or client.", cls: "client-timesheets-empty" });
 
 		if (this.data.skipped.length > 0) {

@@ -1,6 +1,6 @@
 /** Pure time logic. Nothing in this file touches the app, so it can be tested on its own. */
 
-export type Source = "TaskNotes" | "Super Simple Time Tracker" | "Timekeep";
+export type Source = "TaskNotes" | "dotpm" | "Super Simple Time Tracker" | "Timekeep";
 export type GroupBy = "client" | "project" | "rollup" | "task" | "context" | "day" | "tag" | "source";
 export type Detail = "day-task" | "entry" | "task";
 export type RoundMode = "none" | "nearest" | "up";
@@ -21,6 +21,8 @@ export interface TimeEntry {
 	end: number;
 	rate: number | null;
 	currency: string;
+	/** Set when only a date and a number of hours were logged. Counts equal logs on one day in one note, from 1. Start is that day's midnight. */
+	dayLog?: number;
 }
 
 export interface Skipped {
@@ -98,6 +100,15 @@ export function clock(time: number): string {
 	return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
+/** Empty for day logs, which have no clock time. */
+export function startClock(entry: TimeEntry): string {
+	return entry.dayLog ? "" : clock(entry.start);
+}
+
+export function endClock(entry: TimeEntry): string {
+	return entry.dayLog ? "" : clock(entry.end);
+}
+
 /** Local midnight for a YYYY-MM-DD key, or null when the text is not a real date. */
 export function dayStart(key: string): number | null {
 	const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key.trim());
@@ -161,6 +172,8 @@ export function inRange(entry: TimeEntry, range: Range): boolean {
 
 /** Survives moving a note to another folder, because only the note name is part of the key. */
 export function entryKey(entry: TimeEntry): string {
+	// A day log has no clock time, so its key must not depend on the device's time zone.
+	if (entry.dayLog) return `${dayKey(entry.start)}|${entry.end - entry.start}|${entry.noteName}|log ${entry.dayLog}`;
 	return `${entry.start}|${entry.end}|${entry.noteName}|${entry.source === "TaskNotes" ? "" : entry.task}`;
 }
 
@@ -295,7 +308,7 @@ export function buildSheet(entries: TimeEntry[], options: SheetOptions): Sheet {
 		}
 		bucket.last = date;
 		bucket.ms += entry.end - entry.start;
-		if (options.detail === "entry") bucket.notes.push(`${clock(entry.start)}\u2013${clock(entry.end)}`);
+		if (options.detail === "entry" && !entry.dayLog) bucket.notes.push(`${clock(entry.start)}\u2013${clock(entry.end)}`);
 		if (entry.note && !bucket.notes.includes(entry.note)) bucket.notes.push(entry.note);
 	});
 	const rows: SheetRow[] = [...buckets.values()].map((b) => {
@@ -338,7 +351,7 @@ export function toCsv(entries: TimeEntry[]): string {
 	const head = ["Date", "Start", "End", "Hours", "Client", "Project", "Task", "Notes", "Tags", "Source", "File"];
 	const lines = [...entries]
 		.sort((a, b) => a.start - b.start)
-		.map((e) => [dayKey(e.start), clock(e.start), clock(e.end), round2((e.end - e.start) / HOUR), e.client, e.project, e.task, e.note, e.tags.join(" "), e.source, e.path]);
+		.map((e) => [dayKey(e.start), startClock(e), endClock(e), round2((e.end - e.start) / HOUR), e.client, e.project, e.task, e.note, e.tags.join(" "), e.source, e.path]);
 	return [head, ...lines].map((line) => line.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
@@ -348,6 +361,40 @@ export function toMarkdown(rows: GroupRow[], heading: string, total: number): st
 	for (const row of rows) lines.push(`| ${cell(row.key)} | ${formatDuration(row.ms)} | ${(row.ms / HOUR).toFixed(2)} |`);
 	lines.push(`| **Total** | **${formatDuration(total)}** | **${(total / HOUR).toFixed(2)}** |`);
 	return lines.join("\n") + "\n";
+}
+
+export interface DayLog {
+	start: number;
+	end: number;
+	note: string;
+	dayLog: number;
+}
+
+/** Reads the `timeLogs` list that dotpm (Project Manager) keeps on a task: a date, a number of hours and a note. */
+export function parseDayLogs(list: unknown[]): { logs: DayLog[]; problems: string[] } {
+	const out = { logs: [] as DayLog[], problems: [] as string[] };
+	const seen = new Map<string, number>();
+	for (const raw of list) {
+		if (typeof raw !== "object" || raw === null) continue;
+		const item = raw as { date?: unknown; hours?: unknown; note?: unknown };
+		const hours = typeof item.hours === "string" && item.hours.trim() ? Number(item.hours) : item.hours;
+		// A new log starts at 0 hours until someone fills it in.
+		if (hours === 0 || hours === null || hours === undefined || hours === "") continue;
+		const date = typeof item.date === "string" ? item.date.slice(0, 10) : "";
+		const start = dayStart(date);
+		if (start === null) {
+			out.problems.push("a time log has no readable date");
+		} else if (typeof hours !== "number" || !Number.isFinite(hours) || hours < 0) {
+			out.problems.push(`a time log has no readable number of hours (${date})`);
+		} else {
+			const ms = Math.round(hours * HOUR);
+			const key = `${date}|${ms}`;
+			const dayLog = (seen.get(key) ?? 0) + 1;
+			seen.set(key, dayLog);
+			out.logs.push({ start, end: start + ms, note: typeof item.note === "string" ? item.note.trim() : "", dayLog });
+		}
+	}
+	return out;
 }
 
 interface RawBlockEntry {

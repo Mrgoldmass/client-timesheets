@@ -7,6 +7,7 @@ It reads time tracked with:
 - [TaskNotes](https://community.obsidian.md/plugins/tasknotes) (the `timeEntries` property, including renamed properties)
 - [Super Simple Time Tracker](https://community.obsidian.md/plugins/simple-time-tracker)
 - [Timekeep](https://community.obsidian.md/plugins/timekeep)
+- [dotpm](https://community.obsidian.md/plugins/project-manager), also known as Project Manager (the hours you log on a task)
 
 Your notes are only read, never changed.
 
@@ -36,7 +37,7 @@ It needs Obsidian 1.7.7 or later. Then run **Open time report** from the command
 
 ## Set a client and a rate
 
-Add properties to a task, to its project note, or to the note that holds the timer. The closest one wins.
+Add properties to a task, to a task or project above it, or to the note that holds the timer. The closest one wins.
 
 ```yaml
 client: "[[Northwind Bakery]]"
@@ -79,6 +80,7 @@ The upgrade is a one-time payment of $15 on [Gumroad](https://sirawit11.gumroad.
 
 - An entry counts on the day it started, in your device's time zone.
 - Timers that are still running are not counted until you stop them.
+- dotpm saves a date and a number of hours, so those entries have no start and end time in the CSV and Excel files.
 - Rounding applies to each row. Hours are shown to two decimals, and each amount is those hours times the rate, so the timesheet always adds up for your client.
 - Entries with a missing or impossible time are listed under the report, so nothing disappears silently.
 - One timesheet holds one currency.
