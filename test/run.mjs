@@ -76,6 +76,7 @@ t("day logs", () => {
 	const list = p.logs.map((l) => ({ ...e("2026-12-01T15:00:00Z", "2026-12-01T16:00:00Z", { source: "dotpm" }), ...l }));
 	assert.equal(new Set(list.map(c.entryKey)).size, 3);
 	assert.equal(c.entryKey(list[0]), "2026-12-01|5400000|a|log 1");
+	assert.notEqual(c.entryKey({ ...list[0], noteId: "x1" }), c.entryKey({ ...list[0], noteId: "x2" }));
 	assert.match(c.toCsv(list), /2026-12-01,,,1.5,/);
 	assert.deepEqual(c.buildSheet(list, { ...opt, detail: "entry" }).rows.map((r) => r.notes), ["a", "", ""]);
 });

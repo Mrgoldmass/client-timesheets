@@ -102,7 +102,7 @@ npm test
 npm run build
 ```
 
-Built with the help of AI and tested in the app with TaskNotes 5, Super Simple Time Tracker and Timekeep 4.
+Built with the help of AI and tested in the app with TaskNotes 5, Super Simple Time Tracker, Timekeep 4 and dotpm 2.6.
 
 This plugin is independent. It is not made or endorsed by the authors of the time trackers it reads.
 

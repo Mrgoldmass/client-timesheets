@@ -23,6 +23,8 @@ export interface TimeEntry {
 	currency: string;
 	/** Set when only a date and a number of hours were logged. Counts equal logs on one day in one note, from 1. Start is that day's midnight. */
 	dayLog?: number;
+	/** An id that the tracker keeps in the note, when it has one. Two projects can both hold a note with the same name. */
+	noteId?: string;
 }
 
 export interface Skipped {
@@ -173,7 +175,7 @@ export function inRange(entry: TimeEntry, range: Range): boolean {
 /** Survives moving a note to another folder, because only the note name is part of the key. */
 export function entryKey(entry: TimeEntry): string {
 	// A day log has no clock time, so its key must not depend on the device's time zone.
-	if (entry.dayLog) return `${dayKey(entry.start)}|${entry.end - entry.start}|${entry.noteName}|log ${entry.dayLog}`;
+	if (entry.dayLog) return `${dayKey(entry.start)}|${entry.end - entry.start}|${entry.noteId || entry.noteName}|log ${entry.dayLog}`;
 	return `${entry.start}|${entry.end}|${entry.noteName}|${entry.source === "TaskNotes" ? "" : entry.task}`;
 }
 

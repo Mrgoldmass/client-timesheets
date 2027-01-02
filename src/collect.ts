@@ -209,6 +209,7 @@ export class Collector {
 			source: "dotpm" as const,
 			path: file.path,
 			noteName: file.basename,
+			noteId: textList(front["id"])[0] ?? "",
 			task: this.nameOf(file, front, "title"),
 			project: this.dotpmProject(file, front),
 			tags: this.tagsOf(front),
